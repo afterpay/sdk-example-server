@@ -4,7 +4,7 @@ import HttpClient from '../config/HttpClient';
 import { LOGGER } from '../Logger';
 
 export const post: Handler = async (req, res) => {
-  const { email, amount, mode, isCashAppPay } = req.body;
+  const { email, amount, mode, isCashAppPay, redirectUrl } = req.body;
 
   if (email === undefined) {
     LOGGER.error('Expected email in request body');
@@ -25,8 +25,9 @@ export const post: Handler = async (req, res) => {
       email: email
     },
     merchant: {
-      redirectConfirmUrl: 'https://example.com/some/path/confirm',
-      redirectCancelUrl: 'https://example.com/some/path/cancel',
+      // In-app browser checkout passes the app's redirect URL, so checkout can return to the app.
+      redirectConfirmUrl: redirectUrl ?? 'https://example.com/some/path/confirm',
+      redirectCancelUrl: redirectUrl ?? 'https://example.com/some/path/cancel',
       popupOriginUrl: 'https://static.afterpay.com'
     },
     mode: mode,
